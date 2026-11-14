@@ -14,6 +14,14 @@ import {
 } from "./CommandPalette.logic";
 
 describe("reduceCommandPaletteUiState", () => {
+  it("carries the projects a new thread may start in", () => {
+    const state = reduceCommandPaletteUiState(
+      { open: false, mode: "command", openIntent: null, session: 0 },
+      { _tag: "OpenNewThreadIn", projectKeys: ["local:acme-app"] },
+    );
+    expect(state.openIntent).toEqual({ kind: "new-thread-in", projectKeys: ["local:acme-app"] });
+  });
+
   it("starts a new session when a shortcut replaces the active mode", () => {
     let state: CommandPaletteUiState = {
       open: false,

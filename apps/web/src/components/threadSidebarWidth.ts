@@ -4,16 +4,17 @@ const THREAD_SIDEBAR_MIN_WIDTH_REM = 13;
 const THREAD_SIDEBAR_MIN_WIDTH = THREAD_SIDEBAR_MIN_WIDTH_REM * 16;
 export const THREAD_MAIN_CONTENT_MIN_WIDTH = 40 * 16;
 
+// The client rail's column (w-16), in rem like the rows beside it.
+export const THREAD_SIDEBAR_CLIENT_RAIL_WIDTH_REM = 4;
+
 // The sidebar's rows and footer are sized in rem, so a larger interface font needs a wider minimum.
 export function resolveThreadSidebarMinimumWidth(
   brandWidth: number,
   interfaceFontSize: number,
+  railWidthRem = 0,
 ): number {
-  return Math.max(
-    THREAD_SIDEBAR_MIN_WIDTH,
-    THREAD_SIDEBAR_MIN_WIDTH_REM * interfaceFontSize,
-    Math.ceil(brandWidth),
-  );
+  const minimumRem = THREAD_SIDEBAR_MIN_WIDTH_REM + railWidthRem;
+  return Math.max(minimumRem * 16, minimumRem * interfaceFontSize, Math.ceil(brandWidth));
 }
 
 export function resolveThreadSidebarMaximumWidth(
