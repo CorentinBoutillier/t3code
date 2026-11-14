@@ -9,6 +9,9 @@ import { filterSidebarV2VisibleThreads } from "../Sidebar.logic";
 export interface SidebarRouteReveal {
   observedKey: string | null;
   pendingKey: string | null;
+  // The first route this layout saw, until the route changes: a launch or reload
+  // reopening a thread, not a navigation to it.
+  firstKey?: string | null;
 }
 
 export function pendingSidebarRouteReveal(
@@ -17,6 +20,7 @@ export function pendingSidebarRouteReveal(
 ): string | null {
   if (routeKey === null) return null;
   if (reveal.observedKey !== routeKey) {
+    reveal.firstKey = reveal.observedKey === null ? routeKey : null;
     reveal.observedKey = routeKey;
     reveal.pendingKey = routeKey;
   }
