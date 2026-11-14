@@ -297,6 +297,7 @@ function openIntentView(intent: CommandPaletteOpenIntent | null): CommandPalette
       return {
         addonIcon: <SquarePenIcon className={ADDON_ICON_CLASS} />,
         groups: [{ value: NEW_THREAD_IN_GROUP, label: "Projects", items: [] }],
+        ...(intent.projectKeys ? { projectKeys: intent.projectKeys } : {}),
       };
     case "change-theme":
       return {
@@ -1816,7 +1817,16 @@ function OpenCommandPaletteDialog(props: {
                 value: NEW_THREAD_IN_GROUP,
                 label: "Projects",
                 // Every project archived and no "No project" home leaves only adding one.
-                items: projectThreadItems.length > 0 ? projectThreadItems : [addProjectAction],
+                items: (() => {
+                  const projectKeys = currentView.projectKeys;
+                  const items =
+                    projectKeys === undefined
+                      ? projectThreadItems
+                      : projectThreadItems.filter((item) =>
+                          projectKeys.some((key) => item.value === `new-thread-in:${key}`),
+                        );
+                  return items.length > 0 ? items : [addProjectAction];
+                })(),
               },
             ]
           : currentView?.groups[0]?.value === "themes"
