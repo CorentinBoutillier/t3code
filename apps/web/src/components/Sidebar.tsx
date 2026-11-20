@@ -1534,7 +1534,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       ? lookupProjectScopeItems
       : lookupProjectScopeItems.flatMap((item) =>
           item.value === "all"
-            ? [{ ...item, label: `All ${chosenClient.name} projects` }]
+            ? [{ ...item, label: gt`All ${{ client: chosenClient.name }} projects` }]
             : chosenClientProjectKeys.has(item.value)
               ? [item]
               : [],
