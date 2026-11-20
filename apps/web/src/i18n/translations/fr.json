@@ -13018,5 +13018,17 @@
       "v": "v"
     },
     " de plus dans Éléments associés"
-  ]
+  ],
+  "6e65e607956c4f42": "Tous les projets de {client}",
+  "fcedc06fc645aba4": "Filtrer les fils de {client} par projet",
+  "678b9f11674d2b0f": "Regrouper les dossiers par client",
+  "d60f8e533d6ebb71": "Range les dossiers de projet sous leur client quand le projet s’appelle « Client · Projet » et liste les clients dans un rail à côté de la barre latérale. Faites glisser pour réordonner. Enregistré sur cet appareil.",
+  "fd29d90eda4ac863": "Rétablir l’ordre par défaut des dossiers",
+  "f30d5bf253afc8fc": "Rétablir l’ordre",
+  "54892a0f2d94d7ad": "Clients",
+  "c216b5d04cab3c4e": "Réception",
+  "4f6d6e07e85d42d6": "Réception : tous les fils",
+  "97762f5f2d023374": "Tous",
+  "c7010844260c9abe": "Tous les clients",
+  "1c25336c4a8ebe8c": ", {count} en attente"
 }

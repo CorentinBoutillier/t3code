@@ -13017,5 +13017,17 @@
       "v": "v"
     },
     " в разделе «Привязанные элементы»"
-  ]
+  ],
+  "6e65e607956c4f42": "All {client} projects",
+  "fcedc06fc645aba4": "Filter {client} threads by project",
+  "678b9f11674d2b0f": "Group folders by client",
+  "d60f8e533d6ebb71": "Nest project folders under a client when the project is named “Client · Project”, and list clients in a rail beside the sidebar. Drag to reorder. Saved on this device.",
+  "fd29d90eda4ac863": "Reset folder order to default",
+  "f30d5bf253afc8fc": "Reset order",
+  "54892a0f2d94d7ad": "Clients",
+  "c216b5d04cab3c4e": "Inbox",
+  "4f6d6e07e85d42d6": "Inbox: every thread",
+  "97762f5f2d023374": "All",
+  "c7010844260c9abe": "All clients",
+  "1c25336c4a8ebe8c": ", {count} waiting"
 }
