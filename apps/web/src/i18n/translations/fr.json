@@ -22845,5 +22845,17 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Éléments de navigation : ", ["enabled"], " sur ", ["total"], " activés"]
+  "4ffc7bec32e0b867": ["Éléments de navigation : ", ["enabled"], " sur ", ["total"], " activés"],
+  "e41c1a140ea9f8ef": ["Tous les projets de ", ["client"]],
+  "eb934841c9512236": ["Filtrer les fils de ", ["client"], " par projet"],
+  "270027f96d8a6406": "Regrouper les dossiers par client",
+  "8a967471df464e20": "Range les dossiers de projet sous leur client quand le projet s’appelle « Client · Projet » et liste les clients dans un rail à côté de la barre latérale. Faites glisser pour réordonner. Enregistré sur cet appareil.",
+  "0327214458f562a2": "Rétablir l’ordre par défaut des dossiers",
+  "b7ab751b843ff425": "Rétablir l’ordre",
+  "530681d0ae1d25a9": "Clients",
+  "d684a621a33c86cd": "Réception",
+  "100588aa9bedca05": "Réception : tous les fils",
+  "241d595ab2aa3f31": "Tous",
+  "4d7a8068bb2dbf59": "Tous les clients",
+  "86f3a005bf97b034": [", ", ["count"], " en attente"]
 }

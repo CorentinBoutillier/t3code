@@ -21726,5 +21726,17 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["ナビゲーション項目: ", ["total"], " 個中 ", ["enabled"], " 個がオン"]
+  "4ffc7bec32e0b867": ["ナビゲーション項目: ", ["total"], " 個中 ", ["enabled"], " 個がオン"],
+  "e41c1a140ea9f8ef": ["All ", ["client"], " projects"],
+  "eb934841c9512236": ["Filter ", ["client"], " threads by project"],
+  "270027f96d8a6406": "Group folders by client",
+  "8a967471df464e20": "Nest project folders under a client when the project is named “Client · Project”, and list clients in a rail beside the sidebar. Drag to reorder. Saved on this device.",
+  "0327214458f562a2": "Reset folder order to default",
+  "b7ab751b843ff425": "Reset order",
+  "530681d0ae1d25a9": "Clients",
+  "d684a621a33c86cd": "Inbox",
+  "100588aa9bedca05": "Inbox: every thread",
+  "241d595ab2aa3f31": "All",
+  "4d7a8068bb2dbf59": "All clients",
+  "86f3a005bf97b034": [", ", ["count"], " waiting"]
 }
