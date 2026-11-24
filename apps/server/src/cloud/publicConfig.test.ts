@@ -2,7 +2,7 @@ import { assert, it } from "@effect/vitest";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
 
-import { makeCloudCliOAuthConfig } from "./publicConfig.ts";
+import { makeCloudCliOAuthConfig, resolveRelayClientTracingConfig } from "./publicConfig.ts";
 
 const provideEnv = (env: Readonly<Record<string, string>>) =>
   Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env })));
@@ -24,3 +24,13 @@ it.effect("derives direct Clerk OAuth endpoints from statically injected public 
     });
   }),
 );
+
+it("keeps relay tracing credentials while consent is unset, for a later shell opt-in", () => {
+  const fallback = {
+    tracesUrl: "https://embedded.example.test/v1/traces",
+    tracesDataset: "embedded-dataset",
+    tracesToken: "embedded-token",
+  };
+  assert.deepEqual(resolveRelayClientTracingConfig({}, fallback), fallback);
+  assert.equal(resolveRelayClientTracingConfig({ DO_NOT_TRACK: "1" }, fallback), null);
+});
