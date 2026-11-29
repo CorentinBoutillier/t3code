@@ -123,7 +123,11 @@ it("shows Boring sidebar device preferences read-only while a project is selecte
     { router: "/settings/labs" },
   );
 
-  for (const name of ["Boring sidebar (group by project)", "Two-line folder rows"]) {
+  for (const name of [
+    "Boring sidebar (group by project)",
+    "Two-line folder rows",
+    "Group folders by client",
+  ]) {
     expect(screen.getByRole("switch", { name }).element().closest("[inert]")).not.toBeNull();
   }
 });
