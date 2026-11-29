@@ -2036,7 +2036,8 @@ function OpenCommandPaletteDialog(props: {
       activeGroups,
       query: deferredQuery,
       isInSubmenu: currentView !== null,
-      ...(deferredQuery.trim().length > 0
+      // A client's New thread in... must not fall back to every project.
+      ...(deferredQuery.trim().length > 0 && currentView?.projectKeys === undefined
         ? {
             allOptions: {
               rootGroups,

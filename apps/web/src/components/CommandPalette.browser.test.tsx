@@ -165,6 +165,20 @@ describe("CommandPalette open intents", () => {
     );
   });
 
+  it("keeps a client's New thread in... search inside that client's projects", async () => {
+    setup({ projects: [makeProject("Acme"), makeProject("Globex")] });
+    await using _screen = await render(<CommandPalette>{null}</CommandPalette>);
+
+    openCommandPalette({ open: "new-thread-in", projectKeys: ["local:Acme"] });
+    await expect.element(page.getByRole("option", { name: /Acme/ })).toBeVisible();
+    await userEvent.fill(page.getByPlaceholder("Search..."), "New thread in Globex");
+
+    await expect
+      .element(page.getByText("No matching commands, projects, or threads."))
+      .toBeVisible();
+    expect(page.getByRole("option").elements()).toHaveLength(0);
+  });
+
   it("shows the environment label on scratch threads without a project", async () => {
     const environmentId = EnvironmentId.make("remote");
     setup({
