@@ -488,6 +488,7 @@ export function BoringSidebarClientFoldersRow() {
   return (
     <SettingsRow
       title={gt`Group folders by client`}
+      devicePreference
       className="px-0 py-2 sm:px-0"
       description={gt`Nest project folders under a client when the project is named “Client · Project”, and list clients in a rail beside the sidebar. Drag to reorder. Saved on this device.`}
       resetAction={
