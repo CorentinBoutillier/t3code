@@ -17,7 +17,7 @@ export interface SidebarRouteReveal {
   // A draft's first send names its thread without navigating; the user is not looking for it.
   pendingInPlace?: boolean;
   // The first route this layout saw, until the route changes: a launch or reload
-  // reopening a thread, not a navigation to it.
+  // reopening a thread, not a navigation to it. Null when it started on no thread.
   firstKey?: string | null;
 }
 
@@ -26,9 +26,10 @@ function pendingSidebarRouteReveal(
   routeKey: string | null,
   inPlace = false,
 ): string | null {
+  if (reveal.firstKey === undefined) reveal.firstKey = routeKey;
   if (routeKey === null) return null;
   if (reveal.observedKey !== routeKey) {
-    reveal.firstKey = reveal.observedKey === null ? routeKey : null;
+    if (reveal.observedKey !== null) reveal.firstKey = null;
     reveal.observedKey = routeKey;
     reveal.pendingKey = routeKey;
     reveal.pendingInPlace = inPlace;
