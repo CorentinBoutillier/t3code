@@ -63,6 +63,7 @@ import {
   completeSidebarRouteReveal,
   pendingSidebarRouteReveal,
   resolveSidebarRouteReveal,
+  type SidebarRouteReveal,
 } from "./sidebar/routeReveal";
 
 const localEnvironmentId = EnvironmentId.make("environment-local");
@@ -1581,6 +1582,24 @@ describe("pendingSidebarRouteReveal", () => {
     expect(pendingSidebarRouteReveal(reveal, "env:a1")).toBeNull();
 
     expect(pendingSidebarRouteReveal(reveal, "env:b1")).toBe("env:b1");
+  });
+
+  it("treats the thread a launch reopens as the first route", () => {
+    const reveal: SidebarRouteReveal = { observedKey: null, pendingKey: null };
+    pendingSidebarRouteReveal(reveal, "env:a1");
+    expect(reveal.firstKey).toBe("env:a1");
+    pendingSidebarRouteReveal(reveal, null);
+    pendingSidebarRouteReveal(reveal, "env:a1");
+    expect(reveal.firstKey).toBe("env:a1");
+    pendingSidebarRouteReveal(reveal, "env:b1");
+    expect(reveal.firstKey).toBeNull();
+  });
+
+  it("treats a thread opened after a launch on a draft as a navigation", () => {
+    const reveal: SidebarRouteReveal = { observedKey: null, pendingKey: null };
+    pendingSidebarRouteReveal(reveal, null);
+    expect(pendingSidebarRouteReveal(reveal, "env:b1")).toBe("env:b1");
+    expect(reveal.firstKey).toBeNull();
   });
 
   it("keeps a pending reveal through a render without route params", () => {
