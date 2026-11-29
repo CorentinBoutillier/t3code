@@ -29,7 +29,7 @@ import { ProjectFavicon } from "../ProjectFavicon";
 import { SIDEBAR_DRAG_DISTANCE, SidebarPointerSensor } from "../Sidebar.pointer";
 import { filterSidebarLiveThreads, useSnoozeWakeClock } from "../Sidebar.logic";
 import { ScrollArea } from "../ui/scroll-area";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import {
   buildSidebarClientRailEntries,
   CLIENT_FOLDERS_ENABLED_KEY,
@@ -383,69 +383,66 @@ const SidebarClientRailButton = memo(function SidebarClientRailButton(props: {
           )}
         />
       )}
-      <Tooltip>
-        {/* Out of the list's arrow-key tree: Tab reaches the picked entry, Enter or Space picks. */}
-        <TooltipTrigger
-          render={
-            <button
-              type="button"
-              data-rail-entry={id ?? ""}
-              tabIndex={props.selected ? 0 : -1}
-              aria-pressed={props.selected}
-              onClick={() => onSelect(id)}
+      {/* Out of the list's arrow-key tree: Tab reaches the picked entry, Enter or Space picks. */}
+      <SharedTooltipTrigger
+        side="right"
+        label={props.tooltip}
+        render={
+          <button
+            type="button"
+            data-rail-entry={id ?? ""}
+            tabIndex={props.selected ? 0 : -1}
+            aria-pressed={props.selected}
+            onClick={() => onSelect(id)}
+            className={cn(
+              "flex w-full cursor-pointer flex-col items-center gap-1 rounded-(--control-radius) px-0.5 py-1.5 outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              props.selected &&
+                "bg-sidebar-row-active light:ring-1 light:ring-inset light:ring-sidebar-border/70",
+            )}
+          />
+        }
+      >
+        <span className="relative">
+          {isInbox ? (
+            <InboxIcon aria-hidden className="size-6 text-sidebar-muted-foreground" />
+          ) : logo === undefined ? (
+            <LayoutGridIcon aria-hidden className="size-6 text-sidebar-muted-foreground" />
+          ) : (
+            // The fallback monogram is derived from the title, so a client is named after itself.
+            <ProjectFavicon
+              project={props.kind === "client" ? { ...logo, title: name } : logo}
+              className="size-6"
+            />
+          )}
+          {dot ? (
+            <span
+              aria-hidden
               className={cn(
-                "flex w-full cursor-pointer flex-col items-center gap-1 rounded-(--control-radius) px-0.5 py-1.5 outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                props.selected &&
-                  "bg-sidebar-row-active light:ring-1 light:ring-inset light:ring-sidebar-border/70",
+                "absolute -end-0.5 -top-0.5 size-2 rounded-full ring-2 ring-sidebar",
+                FOLDER_DOT_CLASS_NAME[dot],
               )}
             />
-          }
-        >
-          <span className="relative">
-            {isInbox ? (
-              <InboxIcon aria-hidden className="size-6 text-sidebar-muted-foreground" />
-            ) : logo === undefined ? (
-              <LayoutGridIcon aria-hidden className="size-6 text-sidebar-muted-foreground" />
-            ) : (
-              // The fallback monogram is derived from the title, so a client is named after itself.
-              <ProjectFavicon
-                project={props.kind === "client" ? { ...logo, title: name } : logo}
-                className="size-6"
-              />
-            )}
-            {dot ? (
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute -end-0.5 -top-0.5 size-2 rounded-full ring-2 ring-sidebar",
-                  FOLDER_DOT_CLASS_NAME[dot],
-                )}
-              />
-            ) : null}
-            {badge ? (
-              <span
-                aria-hidden
-                data-testid="sidebar-inbox-badge"
-                className={cn(
-                  "absolute -end-1.5 -top-1.5 h-4 min-w-4 rounded-full px-1 text-center text-3xs leading-4 font-medium text-black tabular-nums ring-2 ring-sidebar",
-                  FOLDER_DOT_CLASS_NAME[badge.dot],
-                )}
-              >
-                {/* With auto-settle off, tens are common, so a single digit would hide too much. */}
-                {badge.count > 99 ? "99+" : badge.count}
-              </span>
-            ) : null}
-          </span>
-          <span className="w-full truncate text-center text-2xs text-sidebar-foreground/90">
-            {name}
-          </span>
-          {dot ? <span className="sr-only">{m(FOLDER_DOT_LABEL[dot])}</span> : null}
-          {badge ? (
-            <span className="sr-only">{gt`, ${{ count: badge.count }} waiting`}</span>
           ) : null}
-        </TooltipTrigger>
-        <TooltipPopup side="right">{props.tooltip}</TooltipPopup>
-      </Tooltip>
+          {badge ? (
+            <span
+              aria-hidden
+              data-testid="sidebar-inbox-badge"
+              className={cn(
+                "absolute -end-1.5 -top-1.5 h-4 min-w-4 rounded-full px-1 text-center text-3xs leading-4 font-medium text-black tabular-nums ring-2 ring-sidebar",
+                FOLDER_DOT_CLASS_NAME[badge.dot],
+              )}
+            >
+              {/* With auto-settle off, tens are common, so a single digit would hide too much. */}
+              {badge.count > 99 ? "99+" : badge.count}
+            </span>
+          ) : null}
+        </span>
+        <span className="w-full truncate text-center text-2xs text-sidebar-foreground/90">
+          {name}
+        </span>
+        {dot ? <span className="sr-only">{m(FOLDER_DOT_LABEL[dot])}</span> : null}
+        {badge ? <span className="sr-only">{gt`, ${{ count: badge.count }} waiting`}</span> : null}
+      </SharedTooltipTrigger>
     </li>
   );
 });
