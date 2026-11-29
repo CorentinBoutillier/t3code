@@ -41,7 +41,7 @@ import { EnvironmentId, ProjectId, ProviderInstanceId, RunId, ThreadId } from "@
 
 import { DEFAULT_INTERACTION_MODE, DEFAULT_RUNTIME_MODE, type Thread } from "../types";
 import { makeThreadFixture, type ThreadFixtureOverrides } from "../test-fixtures";
-import { resolveSidebarRouteReveal } from "./sidebar/routeReveal";
+import { resolveSidebarRouteReveal, type SidebarRouteReveal } from "./sidebar/routeReveal";
 
 const localEnvironmentId = EnvironmentId.make("environment-local");
 
@@ -733,6 +733,37 @@ describe("Working shelf (beta)", () => {
         unsnooze: false,
       });
     });
+  });
+});
+
+describe("SidebarRouteReveal.firstKey", () => {
+  const observeRoute = (reveal: SidebarRouteReveal, routeKey: string | null) =>
+    resolveSidebarRouteReveal({
+      reveal,
+      routeKey,
+      routeKeyInPlace: false,
+      isSearching: false,
+      scopedProjectKeys: null,
+      delegatedUnderParent: new Set(),
+      findThread: () => undefined,
+    }).pendingKey;
+
+  it("treats the thread a launch reopens as the first route", () => {
+    const reveal: SidebarRouteReveal = { observedKey: null, pendingKey: null };
+    observeRoute(reveal, "env:a1");
+    expect(reveal.firstKey).toBe("env:a1");
+    observeRoute(reveal, null);
+    observeRoute(reveal, "env:a1");
+    expect(reveal.firstKey).toBe("env:a1");
+    observeRoute(reveal, "env:b1");
+    expect(reveal.firstKey).toBeNull();
+  });
+
+  it("treats a thread opened after a launch on a draft as a navigation", () => {
+    const reveal: SidebarRouteReveal = { observedKey: null, pendingKey: null };
+    observeRoute(reveal, null);
+    expect(observeRoute(reveal, "env:b1")).toBe("env:b1");
+    expect(reveal.firstKey).toBeNull();
   });
 });
 
