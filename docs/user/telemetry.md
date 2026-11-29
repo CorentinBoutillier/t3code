@@ -1,6 +1,6 @@
 # Product usage data and diagnostics
 
-In this fork, product usage events and relay connection traces are off unless you set `T3CODE_TELEMETRY_ENABLED=true`. While they are off, the server does not create its anonymous install ID. When enabled, they help keep the app reliable and fast. Prompts, responses, file contents, and credentials are never included (unless you explicitly approve an [agent feedback](#agent-feedback) card with conversation text attached).
+In this fork, the server and desktop app send no product usage events or relay connection traces unless you set `T3CODE_TELEMETRY_ENABLED=true`. While they are off, the server does not create its anonymous install ID. This does not cover the hosted web app, nor the mobile app, which has its own switches below. When enabled, they help keep the app reliable and fast. Prompts, responses, file contents, and credentials are never included (unless you explicitly approve an [agent feedback](#agent-feedback) card with conversation text attached).
 
 ## Product usage events
 
