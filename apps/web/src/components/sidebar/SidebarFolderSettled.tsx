@@ -110,7 +110,8 @@ export function SidebarFolderSettledMore(props: {
         onClick={() => {
           if (shelf.loading) return;
           shelf.retry();
-          props.onShowMore(props.rowId);
+          // A failed page was already counted when it was first asked for.
+          if (!shelf.failed) props.onShowMore(props.rowId);
         }}
         className={cn(
           "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-md pe-2.5 text-left text-xs text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground aria-disabled:cursor-default",

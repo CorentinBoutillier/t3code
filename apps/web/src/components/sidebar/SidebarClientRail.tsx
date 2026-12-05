@@ -10,6 +10,7 @@ import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";
 import * as Schema from "effect/Schema";
 import { useGT, useMessages } from "gt-react";
@@ -408,9 +409,10 @@ const SidebarClientRailButton = memo(function SidebarClientRailButton(props: {
           ) : logo === undefined ? (
             <LayoutGridIcon aria-hidden className="size-6 text-sidebar-muted-foreground" />
           ) : (
-            // The fallback monogram is derived from the title, so a client is named after itself.
             <ProjectFavicon
-              project={props.kind === "client" ? { ...logo, title: name } : logo}
+              project={logo}
+              fallbackProjects={groupIconFallbacks(logo.memberProjects, logo)}
+              monogramTitle={props.kind === "client" ? name : logo.title}
               className="size-6"
             />
           )}
