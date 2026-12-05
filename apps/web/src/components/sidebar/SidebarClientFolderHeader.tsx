@@ -1,5 +1,6 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import { useMessages } from "gt-react";
 import { ChevronDownIcon } from "lucide-react";
 import { memo } from "react";
@@ -71,9 +72,10 @@ export const SidebarClientFolderHeader = memo(function SidebarClientFolderHeader
         )}
       >
         {props.logo ? (
-          // The fallback monogram is derived from the title, so name it after the header.
           <ProjectFavicon
-            project={{ ...props.logo, title: props.name }}
+            project={props.logo}
+            fallbackProjects={groupIconFallbacks(props.logo.memberProjects, props.logo)}
+            monogramTitle={props.name}
             className="size-4 shrink-0"
           />
         ) : null}
