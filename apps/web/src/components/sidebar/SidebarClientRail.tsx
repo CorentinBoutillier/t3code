@@ -54,7 +54,7 @@ import {
   type SidebarClientFolderOrder,
   type SidebarOrderDrop,
 } from "./clientFolderOrder";
-import { sidebarOrderRefOf, useSidebarOrderRow } from "./clientFolderOrderDrag";
+import { sidebarOrderHitOf, sidebarOrderRefOf, useSidebarOrderRow } from "./clientFolderOrderDrag";
 import { resolveFolderDotWithVisits } from "./SidebarClientFolderHeader";
 import { FOLDER_DOT_CLASS_NAME, FOLDER_DOT_LABEL } from "./SidebarProjectFolderHeader";
 
@@ -63,6 +63,7 @@ type FolderDot = ReturnType<typeof resolveFolderDotWithVisits>;
 
 const ClientRailSelection = Schema.NullOr(Schema.String);
 const RAIL_MODIFIERS = [restrictToVerticalAxis];
+const RAIL_NAVIGATION_KEYS = new Set(["ArrowDown", "ArrowUp", "Home", "End"]);
 
 export function useSidebarClientRail(input: {
   readonly boringSidebarEnabled: boolean;
@@ -193,12 +194,13 @@ export const SidebarClientRail = memo(function SidebarClientRail(props: {
     distance: SIDEBAR_DRAG_DISTANCE,
     onAttach: () => {},
     onFinish: () => setDrag(null),
+    commitReleasePosition: true,
   };
   const sensors = useSensors(useSensor(SidebarPointerSensor, sensorOptions));
   const siblings = entries.map((entry) => entry.id);
   const dropOf = (event: DragOverEvent | DragEndEvent) => {
     const active = sidebarOrderRefOf(event.active);
-    const over = sidebarOrderRefOf(event.over);
+    const over = sidebarOrderHitOf(event);
     if (active === null) return null;
     return {
       activeId: active.id,
@@ -244,6 +246,7 @@ export const SidebarClientRail = memo(function SidebarClientRail(props: {
       button.focus();
       return;
     }
+    if (!RAIL_NAVIGATION_KEYS.has(event.key)) return;
     const buttons = [
       ...event.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-rail-entry]"),
     ];
@@ -256,9 +259,7 @@ export const SidebarClientRail = memo(function SidebarClientRail(props: {
           ? buttons[Math.max(index - 1, 0)]
           : event.key === "Home"
             ? buttons[0]
-            : event.key === "End"
-              ? buttons.at(-1)
-              : undefined;
+            : buttons.at(-1);
     if (target === undefined) return;
     event.preventDefault();
     target.focus();

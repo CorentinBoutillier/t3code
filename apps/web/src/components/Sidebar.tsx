@@ -336,6 +336,7 @@ import {
 } from "./sidebar/clientFolderOrder";
 import {
   SidebarOrderDropLine,
+  sidebarOrderHitOf,
   sidebarOrderRefOf,
   withSidebarOrderCollisions,
 } from "./sidebar/clientFolderOrderDrag";
@@ -2574,7 +2575,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       .join("\n") ?? "",
     draftIds.join("\n"),
   ].join("\0");
-  const listMotionAnimate = dragState === null && sidebarListItems.length + draftIds.length > 0;
+  // A folder drag ends with its own commit, so the release snapshot never outlives the gesture.
+  const listMotionAnimate =
+    dragState === null && folderOrderDrag === null && sidebarListItems.length + draftIds.length > 0;
   // Cache on both fields so layout-key changes trigger the effect even when animate is unchanged.
   const listMotionPass = { layoutKey: listMotionLayoutKey, animate: listMotionAnimate };
   const shelfLayoutKey = [
@@ -2602,7 +2605,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   // A hit inside an open sibling block (one of its folders) stands for that sibling.
   const folderOrderDropOf = (event: DragOverEvent | DragEndEvent) => {
     const active = sidebarOrderRefOf(event.active);
-    const hit = sidebarOrderRefOf(event.over);
+    const hit = sidebarOrderHitOf(event);
     if (active === null) return null;
     const over =
       hit === null

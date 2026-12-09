@@ -1,4 +1,10 @@
-import { closestCenter, useDraggable, useDroppable, type CollisionDetection } from "@dnd-kit/core";
+import {
+  closestCenter,
+  useDraggable,
+  useDroppable,
+  type Collision,
+  type CollisionDetection,
+} from "@dnd-kit/core";
 import type { KeyboardEvent, ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
@@ -11,6 +17,16 @@ export function sidebarOrderRefOf(entry: DataHolder | null | undefined): Sidebar
   if (typeof ref !== "object" || ref === null) return null;
   const { level, id } = ref as { level?: unknown; id?: unknown };
   return typeof level === "string" && typeof id === "string" ? { level, id } : null;
+}
+
+/** dnd-kit publishes `over` one commit behind the collisions measured at release. */
+export function sidebarOrderHitOf(event: {
+  readonly over: DataHolder | null;
+  readonly collisions: readonly Collision[] | null;
+}): SidebarOrderRef | null {
+  const collision = event.collisions?.[0];
+  if (collision === undefined) return sidebarOrderRefOf(event.over);
+  return sidebarOrderRefOf(collision.data?.droppableContainer as DataHolder | undefined);
 }
 
 /**
