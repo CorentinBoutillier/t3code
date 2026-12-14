@@ -35,6 +35,7 @@ import {
   buildSidebarClientRailEntries,
   CLIENT_FOLDERS_ENABLED_KEY,
   CLIENT_RAIL_SELECTED_KEY,
+  ClientRailSelection,
   isSidebarFolderShown,
   resolveSidebarInboxBadge,
   SIDEBAR_INBOX_ID,
@@ -61,7 +62,6 @@ import { FOLDER_DOT_CLASS_NAME, FOLDER_DOT_LABEL } from "./SidebarProjectFolderH
 type RailEntry = SidebarClientRailEntry<SidebarProjectSnapshot>;
 type FolderDot = ReturnType<typeof resolveFolderDotWithVisits>;
 
-const ClientRailSelection = Schema.NullOr(Schema.String);
 const RAIL_MODIFIERS = [restrictToVerticalAxis];
 const RAIL_NAVIGATION_KEYS = new Set(["ArrowDown", "ArrowUp", "Home", "End"]);
 

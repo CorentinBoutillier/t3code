@@ -47,7 +47,6 @@ count as product use.
 - Delivery ([`AnalyticsService.ts`](../../apps/server/src/telemetry/AnalyticsService.ts)) attaches a
   UUID per event, backs off on failure, and drops batches after bounded retries so a stuck batch
   cannot loop forever.
-- In this fork, every server disables telemetry (and relay tracing) by default, so upstream's CI
-  detection (`isCiEnvironment` in [`otelEnvironment.ts`](../../packages/shared/src/otelEnvironment.ts))
-  no longer decides anything. An explicit `T3CODE_TELEMETRY_ENABLED=true` opts in;
-  `DO_NOT_TRACK=1` and a managed policy that denies telemetry override it.
+- In this fork, telemetry and [relay tracing](../../packages/shared/src/otelEnvironment.ts) are
+  off by default on every server. Set `T3CODE_TELEMETRY_ENABLED=true` to opt in.
+  `DO_NOT_TRACK=1` and a managed policy that denies telemetry take precedence.

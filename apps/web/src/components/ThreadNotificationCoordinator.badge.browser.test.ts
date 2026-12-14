@@ -2,14 +2,22 @@ import type { AnyRouter } from "@tanstack/react-router";
 import { EnvironmentId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
 import { Atom, AtomRegistry } from "effect/reactivity";
 import { expect, it, vi } from "vite-plus/test";
 
 import { fakeTimers, stubGlobal } from "../../test/render";
+import { removeLocalStorageItem, writeLocalStorageValue } from "../hooks/useLocalStorage";
+import {
+  CLIENT_FOLDERS_ENABLED_KEY,
+  CLIENT_RAIL_SELECTED_KEY,
+  SIDEBAR_INBOX_ID,
+} from "./sidebar/clientFolders";
 import { RELEASED_COMPLETION_GRACE_MS } from "./ThreadNotificationCoordinator.logic";
 
 const state = vi.hoisted(() => ({
   mode: "notifications",
+  boringSidebarEnabled: false,
   inApp: false,
   toast: vi.fn(),
   closeToast: vi.fn(),
@@ -67,6 +75,18 @@ vi.mock(import("../state/threads"), async (original) => {
     },
   };
 });
+vi.mock(import("../state/projects"), async (original) => {
+  const actual = await original();
+  return {
+    ...actual,
+    environmentProjects: {
+      ...actual.environmentProjects,
+      get projectsAtom() {
+        return projectsAtom as never;
+      },
+    },
+  };
+});
 vi.mock(import("../hooks/useSettings"), async (original) => ({
   ...(await original()),
   subscribeClientSettings: ((listener: () => void) => {
@@ -75,7 +95,10 @@ vi.mock(import("../hooks/useSettings"), async (original) => ({
   }) as never,
   getClientSettings: (() => ({
     notificationMode: state.mode,
+    boringSidebarEnabled: state.boringSidebarEnabled,
     inAppNotificationsEnabled: state.inApp,
+    sidebarProjectGroupingMode: "repository",
+    sidebarProjectGroupingOverrides: {},
   })) as never,
 }));
 vi.mock(import("../threadNotifications"), async (original) => ({
@@ -85,6 +108,7 @@ vi.mock(import("../threadNotifications"), async (original) => ({
   setNotificationBadge: state.badge,
 }));
 
+import { useUiStateStore } from "../uiStateStore";
 import { startThreadNotifications } from "./ThreadNotificationCoordinator";
 
 let registry: AtomRegistry.AtomRegistry;
@@ -92,6 +116,19 @@ const shellAtom = Atom.family((_id: string) => Atom.make<unknown>(null));
 const environmentIdsAtom = Atom.make<ReadonlyArray<string>>([]);
 const noRequestsAtom = Atom.make(new Map());
 const noDelegatedAtom = Atom.make<ReadonlySet<string>>(new Set<string>());
+const projectsAtom = Atom.make(
+  ["project", "other"].map((id) => ({
+    id,
+    environmentId: "one",
+    title: id,
+    workspaceRoot: `/repo/${id}`,
+    repositoryIdentity: null,
+    defaultModelSelection: null,
+    createdAt: "2026-09-13T07:00:00.000Z",
+    updatedAt: "2026-09-13T07:00:00.000Z",
+    scripts: [],
+  })),
+);
 state.shells = { set: (id, value) => registry.set(shellAtom(id), value) };
 
 class TestNotification extends EventTarget {
@@ -198,8 +235,11 @@ function setup() {
   const testRegistry = registry;
   stack.defer(() => testRegistry.dispose());
   state.mode = "notifications";
+  state.boringSidebarEnabled = false;
   state.inApp = false;
   state.settingsListeners.clear();
+  useUiStateStore.setState({ sidebarProjectScopeKeys: [] });
+  stack.defer(() => useUiStateStore.setState({ sidebarProjectScopeKeys: [] }));
   registry.set(environmentIdsAtom, ["one", "two"]);
   state.shells.set("one", shell());
   state.shells.set("two", shell());
@@ -435,4 +475,80 @@ it("gives each Windows notification for a thread its own tag and closes the prev
     to: "/$environmentId/$threadId",
     params: { environmentId: EnvironmentId.make("one"), threadId: "thread" },
   });
+});
+
+it("follows this tab's project filter without replaying suppressed alerts", async () => {
+  await using app = setup();
+  app.start();
+  const completed = (turnId: string, completedAt: string) =>
+    shell({ latestTurn: { turnId, state: "completed", completedAt } });
+  const titles = () => TestNotification.sent.map(({ title }) => title);
+
+  useUiStateStore.setState({ sidebarProjectScopeKeys: ["one:/repo/other"] });
+  state.shells.set("one", completed("turn", "2026-09-13T07:00:01.000Z"));
+  expect(titles()).toEqual([]);
+  expect(state.sound).not.toHaveBeenCalled();
+
+  useUiStateStore.setState({ sidebarProjectScopeKeys: [] });
+  expect(titles()).toEqual([]);
+
+  state.shells.set(
+    "one",
+    shell({ latestTurn: { turnId: "next", state: "running", completedAt: null } }),
+  );
+  state.shells.set("one", completed("next", "2026-09-13T07:00:05.000Z"));
+  expect(titles()).toEqual(["Thread completed"]);
+
+  useUiStateStore.setState({ sidebarProjectScopeKeys: ["one:/repo/other"] });
+  expect(TestNotification.sent[0]!.close).toHaveBeenCalled();
+  expect(state.badge).toHaveBeenLastCalledWith(0);
+});
+
+it("ignores the saved project filter only while the Inbox is active", async () => {
+  using storage = new DisposableStack();
+  storage.defer(() => removeLocalStorageItem(CLIENT_RAIL_SELECTED_KEY));
+  storage.defer(() => removeLocalStorageItem(CLIENT_FOLDERS_ENABLED_KEY));
+  await using app = setup();
+  const selection = Schema.NullOr(Schema.String);
+  const waiting = (pendingRequestId: string) =>
+    shell({ hasPendingApprovals: true, pendingRequestId });
+  state.boringSidebarEnabled = true;
+  writeLocalStorageValue(CLIENT_FOLDERS_ENABLED_KEY, true, false, Schema.Boolean);
+  useUiStateStore.setState({ sidebarProjectScopeKeys: ["one:/repo/other"] });
+  app.start();
+  state.shells.set("one", waiting("request-1"));
+  expect(TestNotification.sent).toHaveLength(0);
+
+  writeLocalStorageValue(CLIENT_RAIL_SELECTED_KEY, SIDEBAR_INBOX_ID, null, selection);
+  expect(TestNotification.sent).toHaveLength(0);
+  state.shells.set("one", waiting("request-2"));
+  expect(TestNotification.sent).toHaveLength(1);
+  expect(state.badge).toHaveBeenLastCalledWith(1);
+
+  writeLocalStorageValue(CLIENT_RAIL_SELECTED_KEY, null, null, selection);
+  expect(TestNotification.sent[0]!.close).toHaveBeenCalled();
+  expect(state.badge).toHaveBeenLastCalledWith(0);
+  expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual(["one:/repo/other"]);
+
+  writeLocalStorageValue(CLIENT_RAIL_SELECTED_KEY, SIDEBAR_INBOX_ID, null, selection);
+  writeLocalStorageValue(CLIENT_FOLDERS_ENABLED_KEY, false, false, Schema.Boolean);
+  state.shells.set("one", waiting("request-3"));
+  state.boringSidebarEnabled = false;
+  app.changeSettings();
+  writeLocalStorageValue(CLIENT_FOLDERS_ENABLED_KEY, true, false, Schema.Boolean);
+  state.shells.set("one", waiting("request-4"));
+  expect(TestNotification.sent).toHaveLength(1);
+});
+
+it("notifies like the sidebar when the filtered project has not loaded", async () => {
+  await using app = setup();
+  useUiStateStore.setState({ sidebarProjectScopeKeys: ["offline:/repo/elsewhere"] });
+  app.start();
+  state.shells.set(
+    "one",
+    shell({
+      latestTurn: { turnId: "turn", state: "completed", completedAt: "2026-09-13T07:00:01.000Z" },
+    }),
+  );
+  expect(TestNotification.sent.map(({ title }) => title)).toEqual(["Thread completed"]);
 });
